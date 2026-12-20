@@ -543,7 +543,7 @@ npx @modelcontextprotocol/inspector dotnet run --project WzImgMCP
 
 ## License
 
-[MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc)
+[MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/lastbattle/WzImg-MCP-Server)
 
 ```
 MIT + NO CLAUDE License (MITNC-1.0)

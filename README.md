@@ -23,7 +23,7 @@ First export the .wz files into .img with [HaCreator](https://github.com/lastbat
 ```bash
 # Build the server
 cd WzImg-MCP-Server
-dotnet build WzImgMCP.csproj
+dotnet build WzImgMCP/WzImgMCP.csproj
 ```
 
 ---
@@ -43,39 +43,6 @@ The stdio method runs the server as a subprocess. The client communicates via st
 dotnet run --project WzImgMCP
 ```
 
-**Claude Desktop Configuration** (`%APPDATA%\Claude\claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "wzimg": {
-      "command": "dotnet",
-      "args": ["run", "--project", "E:/path/to/WzImg-MCP-Server/WzImgMCP.csproj"],
-      "env": {
-        "WZIMGMCP_DATA_PATH": "D:\\Extract\\v83"
-      }
-    }
-  }
-}
-```
-
-**Claude Code Configuration** (`.mcp.json` in project root):
-
-```json
-{
-  "mcpServers": {
-    "wzimg": {
-      "type": "stdio",
-      "command": "dotnet",
-      "args": ["run", "--project", "E:/path/to/WzImg-MCP-Server/WzImgMCP.csproj"],
-      "env": {
-        "WZIMGMCP_DATA_PATH": "D:\\Extract\\v83"
-      }
-    }
-  }
-}
-```
-
 **Codex Configuration** (`~/.codex/config.toml` or project-scoped `.codex/config.toml`):
 
 Codex supports MCP servers in the CLI and IDE extension. Both clients share `config.toml`, so you only need to configure the server once. See the [Codex MCP documentation](https://developers.openai.com/codex/mcp) for the full configuration reference.
@@ -83,7 +50,7 @@ Codex supports MCP servers in the CLI and IDE extension. Both clients share `con
 ```toml
 [mcp_servers.wzimg]
 command = "dotnet"
-args = ["run", "--project", "E:/path/to/WzImg-MCP-Server/WzImgMCP.csproj"]
+args = ["run", "--project", "E:/path/to/WzImg-MCP-Server/WzImgMCP/WzImgMCP.csproj"]
 
 [mcp_servers.wzimg.env]
 WZIMGMCP_DATA_PATH = "D:\\Extract\\v83"
@@ -92,7 +59,7 @@ WZIMGMCP_DATA_PATH = "D:\\Extract\\v83"
 You can also add the stdio server from the Codex CLI:
 
 ```bash
-codex mcp add wzimg --env WZIMGMCP_DATA_PATH=D:/Extract/v83 -- dotnet run --project E:/path/to/WzImg-MCP-Server/WzImgMCP.csproj
+codex mcp add wzimg --env WZIMGMCP_DATA_PATH=D:/Extract/v83 -- dotnet run --project E:/path/to/WzImg-MCP-Server/WzImgMCP/WzImgMCP.csproj
 ```
 
 In the Codex TUI, run `/mcp` to confirm that `wzimg` is available.
@@ -111,22 +78,6 @@ dotnet run --project WzImgMCP -- --http
 dotnet run --project WzImgMCP -- --http --port 8080
 ```
 
-**Claude Code Configuration** (`.mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "wzimg": {
-      "type": "http",
-      "url": "http://127.0.0.1:13339/mcp",
-      "env": {
-        "WZIMGMCP_DATA_PATH": "D:\\Extract\\v83"
-      }
-    }
-  }
-}
-```
-
 **Codex Configuration** (`~/.codex/config.toml` or project-scoped `.codex/config.toml`):
 
 Start the WzImg MCP Server separately, then point Codex at the HTTP endpoint:
@@ -136,7 +87,7 @@ Start the WzImg MCP Server separately, then point Codex at the HTTP endpoint:
 url = "http://127.0.0.1:13339/mcp"
 ```
 
-> **Note:** When using HTTP mode, the `WZIMGMCP_DATA_PATH` environment variable should be set when starting the server, not in the client config. The `env` block above is shown for reference but is only applied by the client when spawning the server (stdio mode). For HTTP mode, set it before running the server:
+> For HTTP, set `WZIMGMCP_DATA_PATH` in the server environment before startup. Codex applies the `env` block only when it launches the server over stdio.
 > ```bash
 > # Windows
 > set WZIMGMCP_DATA_PATH=D:\Extract\v83
@@ -189,7 +140,7 @@ curl -X POST http://127.0.0.1:13339/mcp \
 | **Multiple clients** | One client per process | Multiple concurrent clients |
 | **Debugging** | Harder (subprocess) | Easier (standalone process) |
 | **Deployment** | Embedded | Can run on remote server |
-| **Best for** | Claude Desktop, local dev | CI/CD, remote access, shared servers |
+| **Best for** | Local development with Codex | CI/CD, remote access, shared servers |
 
 **Expected Directory Structure:**
 ```
@@ -216,15 +167,10 @@ D:\Extract\v83\
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                              AI Clients                                 │
-├─────────────────┬─────────────────┬─────────────────────────────────────┤
-│  Claude Desktop │  Claude/Codex   │        Other MCP Clients            │
-│   (subprocess)  │  (CLI/remote)   │      (custom applications)          │
-└────────┬────────┴────────┬────────┴─────────────────┬───────────────────┘
-         │                 │                          │
-         │ stdio           │ stdio or HTTP            │ HTTP
-         │                 │                          │
-         ▼                 ▼                          ▼
+│                       Codex cli and other harness                       │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │ stdio or HTTP
+                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                           WzImg MCP Server                              │
 │  ┌────────────────────────────────────────────────────────────────────┐ │
